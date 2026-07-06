@@ -21,7 +21,7 @@ Expected: font listing, exit 0. A config-error message instead is a FAIL.
 - [ ] Two fast `Alt+F` presses advance two fonts, not one (the selector is re-read on each press, not taken from the loaded config).
 - [ ] `font` lists fonts with `*` on the active one (same order as the `Alt+F` cycle); `font <name>` hot-swaps; `font nope` errors listing valid names; `font ma<Tab>` completes.
 - [ ] Font round-trip: `rm font.lua` → reload returns to maple (the tracked default).
-- [ ] Viewer follows: with the viewer open, `font <name>`, then one more shell prompt → the viewer's code font follows on its next refresh (requires binaries fetched by `fish shell/fonts.fish`).
+- [ ] Viewer follows: with the viewer open, `font <name>`, then one more shell prompt → the viewer's code font follows on its next refresh. (A FAIL here with a correct config usually means `fonts/assets/<name>/` is missing or stale — re-run `fish shell/fonts.fish`.)
 
 ## Panes
 
