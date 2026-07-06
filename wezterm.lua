@@ -319,25 +319,33 @@ table.insert(config.hyperlink_rules, { regex = [[\b\S+\.(?:md|markdown)\b]], for
 -- word-delete. Punctuation keys with no physical name (/, =, -, [) stay mapped automatically.
 config.key_map_preference = "Physical"
 
--- Cycle font.lua to the next/prev registry entry (fonts/*.lua, sorted) and force
--- a reload — sibling of the Alt+T theme cycle.
-local function cycle_font(win, pane, dir)
+-- Cycle a selector file (theme.lua / font.lua) to the next/prev entry of its
+-- registry (sorted *.lua names) and force a reload — the one helper behind the
+-- Alt+T theme cycle and the Alt+F/Alt+Shift+F font cycle. The current entry is
+-- re-read from the selector file, not taken from this config generation's
+-- closure: two fast presses inside one reload window would otherwise compute
+-- the same "next" and the cycle would stall. Reload is forced rather than left
+-- to the watcher: a watched path that didn't exist yet (the first cycle
+-- creates the selector) doesn't reliably fire it.
+local function cycle_selector(win, pane, sel, dir)
   local names = {}
-  for _, path in ipairs(wezterm.glob(repo_path("fonts/*.lua"))) do
+  for _, path in ipairs(wezterm.glob(repo_path(sel.registry .. "/*.lua"))) do
     table.insert(names, (path:match("([^/\\]+)%.lua$")))
   end
   table.sort(names)
   if #names == 0 then return end
-  local cur = load_if_exists(repo_path("font.lua")) or font_name
+  local cur = load_if_exists(repo_path(sel.file)) or sel.fallback
   local idx = 1
   for i, n in ipairs(names) do if n == cur then idx = i; break end end
   local nxt = names[((idx - 1 + dir) % #names) + 1]
-  local f, err = io.open(repo_path("font.lua"), "w")
-  if not f then wezterm.log_error("font cycle: cannot write font.lua: " .. tostring(err)); return end
+  local f, err = io.open(repo_path(sel.file), "w")
+  if not f then wezterm.log_error(sel.file .. " cycle: cannot write: " .. tostring(err)); return end
   f:write('return "' .. nxt .. '"\n')
   f:close()
   win:perform_action(act.ReloadConfiguration, pane)
 end
+local THEME_SELECTOR = { file = "theme.lua", registry = "themes", fallback = theme_name }
+local FONT_SELECTOR  = { file = "font.lua",  registry = "fonts",  fallback = font_name }
 
 -- Swap panes within the current tab. WezTerm has no *directional* swap primitive, and
 -- driving the interactive selector from Lua doesn't work (a programmatic SendKey lands
@@ -345,21 +353,19 @@ end
 --   * exactly 2 panes → RotatePanes == a clean swap, no overlay, nothing typed.
 --   * 3+ panes        → the native SwapWithActive picker (its overlay swallows the
 --                        keypress when *you* press the highlighted number).
--- Direction can't be honored, so all four arrows call this same function.
+-- Direction can't be honored, so all four arrows share this one action.
 local PANE_SWAP_ALPHABET = "123456789"
-local function swap_panes()
-  return wezterm.action_callback(function(win, pane)
-    local tab = pane:tab()
-    if not tab then return end
-    local count = #tab:panes_with_info()
-    if count <= 1 then return end
-    if count == 2 then
-      win:perform_action(act.RotatePanes("Clockwise"), pane)
-      return
-    end
-    win:perform_action(act.PaneSelect({ mode = "SwapWithActive", alphabet = PANE_SWAP_ALPHABET }), pane)
-  end)
-end
+local swap_panes = wezterm.action_callback(function(win, pane)
+  local tab = pane:tab()
+  if not tab then return end
+  local count = #tab:panes_with_info()
+  if count <= 1 then return end
+  if count == 2 then
+    win:perform_action(act.RotatePanes("Clockwise"), pane)
+    return
+  end
+  win:perform_action(act.PaneSelect({ mode = "SwapWithActive", alphabet = PANE_SWAP_ALPHABET }), pane)
+end)
 
 config.keys = {
   -- Pane splitting
@@ -393,10 +399,10 @@ config.keys = {
 
   -- Pane swap — Alt+Shift+any-arrow swaps panes (direction can't be honored; see swap_panes).
   -- 2 panes swap instantly; 3+ pop the native picker — type the highlighted number to choose.
-  { key = "LeftArrow",  mods = "ALT|SHIFT", action = swap_panes() },
-  { key = "RightArrow", mods = "ALT|SHIFT", action = swap_panes() },
-  { key = "UpArrow",    mods = "ALT|SHIFT", action = swap_panes() },
-  { key = "DownArrow",  mods = "ALT|SHIFT", action = swap_panes() },
+  { key = "LeftArrow",  mods = "ALT|SHIFT", action = swap_panes },
+  { key = "RightArrow", mods = "ALT|SHIFT", action = swap_panes },
+  { key = "UpArrow",    mods = "ALT|SHIFT", action = swap_panes },
+  { key = "DownArrow",  mods = "ALT|SHIFT", action = swap_panes },
 
   -- Scrollback: Shift+Up/Down line-by-line, Ctrl+Shift+Up/Down quarter-page
   { key = "UpArrow",    mods = "SHIFT",      action = act.ScrollByLine(-1) },
@@ -434,35 +440,15 @@ config.keys = {
   { key = "z", mods = "ALT", action = act.TogglePaneZoomState },
 
   -- Theme cycling (Alt+T): rewrite the gitignored theme.lua selector to the
-  -- next themes/*.lua (sorted) and force a reload — the whole theme (palette,
-  -- tab bar, background, scrollbar) hot-swaps. Reload is forced rather than
-  -- left to the watcher: a watched path that didn't exist yet (first cycle
-  -- creates theme.lua) doesn't reliably fire it.
+  -- next themes/*.lua (sorted) — the whole theme (palette, tab bar,
+  -- background, scrollbar) hot-swaps. See cycle_selector above.
   { key = "t", mods = "ALT", action = wezterm.action_callback(function(win, pane)
-    local names = {}
-    for _, path in ipairs(wezterm.glob(repo_path("themes/*.lua"))) do
-      table.insert(names, (path:match("([^/\\]+)%.lua$")))
-    end
-    table.sort(names)
-    if #names == 0 then return end
-    local idx = 1
-    for i, name in ipairs(names) do
-      if name == theme_name then idx = i; break end
-    end
-    local next_name = names[(idx % #names) + 1]
-    local f, err = io.open(repo_path("theme.lua"), "w")
-    if not f then
-      wezterm.log_error("theme cycle: cannot write theme.lua: " .. tostring(err))
-      return
-    end
-    f:write('return "' .. next_name .. '"\n')
-    f:close()
-    win:perform_action(act.ReloadConfiguration, pane)
+    cycle_selector(win, pane, THEME_SELECTOR, 1)
   end) },
 
-  -- Font cycling (Alt+F next / Alt+Shift+F prev) — see cycle_font above.
-  { key = "f", mods = "ALT",       action = wezterm.action_callback(function(win, pane) cycle_font(win, pane, 1) end) },
-  { key = "f", mods = "ALT|SHIFT", action = wezterm.action_callback(function(win, pane) cycle_font(win, pane, -1) end) },
+  -- Font cycling (Alt+F next / Alt+Shift+F prev) — see cycle_selector above.
+  { key = "f", mods = "ALT",       action = wezterm.action_callback(function(win, pane) cycle_selector(win, pane, FONT_SELECTOR, 1) end) },
+  { key = "f", mods = "ALT|SHIFT", action = wezterm.action_callback(function(win, pane) cycle_selector(win, pane, FONT_SELECTOR, -1) end) },
 
   -- Command palette (Ctrl+Shift+P) — like VS Code
   { key = "p", mods = "CTRL|SHIFT", action = act.ActivateCommandPalette },
