@@ -39,6 +39,14 @@ if not theme then
   error("theme '" .. tostring(theme_name) .. "' not found or empty — " ..
         "check theme.lua against the files in themes/")
 end
+-- The theme contract wants colors.background as '#rrggbb': the light/dark
+-- polarity probe (inactive_pane_hsb) parses it here, and the exporter's role
+-- validation asserts the same. Fail loudly by name, like the loads above,
+-- instead of letting each consumer mis-guess a polarity or die nameless.
+if not (type(theme.colors) == "table" and type(theme.colors.background) == "string"
+        and theme.colors.background:match("^#%x%x%x%x%x%x$")) then
+  error("theme '" .. tostring(theme_name) .. "': colors.background must be a '#rrggbb' hex string")
+end
 
 -- Selected font: font.lua (gitignored) or the tracked font.sample.lua default,
 -- naming a tracked registry file fonts/<name>.lua ({ family, weight }). Cycle
@@ -442,9 +450,7 @@ config.keys = {
   -- Theme cycling (Alt+T): rewrite the gitignored theme.lua selector to the
   -- next themes/*.lua (sorted) — the whole theme (palette, tab bar,
   -- background, scrollbar) hot-swaps. See cycle_selector above.
-  { key = "t", mods = "ALT", action = wezterm.action_callback(function(win, pane)
-    cycle_selector(win, pane, THEME_SELECTOR, 1)
-  end) },
+  { key = "t", mods = "ALT", action = wezterm.action_callback(function(win, pane) cycle_selector(win, pane, THEME_SELECTOR, 1) end) },
 
   -- Font cycling (Alt+F next / Alt+Shift+F prev) — see cycle_selector above.
   { key = "f", mods = "ALT",       action = wezterm.action_callback(function(win, pane) cycle_selector(win, pane, FONT_SELECTOR, 1) end) },
@@ -529,10 +535,7 @@ config.status_update_interval = 1000
 -- the themed hairline (theme.ui.split) for separation. Polarity is derived from
 -- the theme background; no theme field needed.
 local function theme_bg_is_light()
-  local r, g, b = theme.colors.background:match("^#(%x%x)(%x%x)(%x%x)$")
-  -- Non-#rrggbb background (themes may use rgba elsewhere): take the dark
-  -- treatment rather than fail the whole config load.
-  if not r then return false end
+  local r, g, b = theme.colors.background:match("^#(%x%x)(%x%x)(%x%x)$")  -- hex shape validated at bootstrap
   return (0.2126 * tonumber(r, 16) + 0.7152 * tonumber(g, 16) + 0.0722 * tonumber(b, 16)) / 255 > 0.5
 end
 config.inactive_pane_hsb = theme_bg_is_light()
