@@ -51,7 +51,7 @@ One new data file in `themes/<name>.lua` — copy the structure and comment styl
 
 ## Adding a font
 
-Add one data file `fonts/<name>.lua` (`return { family = "...", weight = "Regular" }` — `family` must match the font's internal name; check with `fc-scan --format '%{family}\n' <file>`), add a fetch line to `shell/fonts.fish`, and run `fish shell/fonts.fish` to download the binaries into the gitignored `fonts/assets/`. Switch with `font <name>` or cycle with `Alt+F` / `Alt+Shift+F`. Nerd-Font glyphs come from the Symbols Nerd Font Mono fallback, so a plain (non-patched) build is fine. No other file changes.
+Add one data file `fonts/<name>.lua` (`return { family = "...", weight = "Regular" }` — `family` must match the font's internal name; check with `fc-scan --format '%{family}\n' <file>`), add a fetch line to `shell/fonts.fish` whose subdir argument is exactly `<name>` (the theme exporter locates the font's binaries by that name when pushing them to the markdown viewer; a mismatch breaks only the viewer, silently), and run `fish shell/fonts.fish` to download the binaries into the gitignored `fonts/assets/`. Switch with `font <name>` or cycle with `Alt+F` / `Alt+Shift+F`. Nerd-Font glyphs come from the Symbols Nerd Font Mono fallback, so a plain (non-patched) build is fine. No other file changes.
 
 ## Verification
 
