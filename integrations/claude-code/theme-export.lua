@@ -290,14 +290,24 @@ local function main()
     os.execute('rm -f "' .. FONT_DEST .. '"/code-r.* "' .. FONT_DEST .. '"/code-m.* '
              .. '"' .. FONT_DEST .. '"/code-b.* "' .. FONT_DEST .. '"/code-i.* '
              .. '"' .. FONT_DEST .. '"/code-bi.*')
+    local copied = 0
     for _, file in ipairs(list_dir(adir)) do
       local norm = classify_font(file)
       if norm then
         os.execute('cp "' .. adir .. "/" .. file .. '" "'
                  .. FONT_DEST .. "/" .. norm .. file:match("(%.%w+)$") .. '"')
+        copied = copied + 1
       end
     end
-    local w = io.open(FONT_DEST .. "/.font", "w"); if w then w:write(fname); w:close() end
+    -- Stamp only when files were actually pushed. An empty/missing assets dir
+    -- is either a system-installed font (jetbrains — the wipe above is the
+    -- whole job, the viewer falls back to the installed family) or a
+    -- fetcher/registry name mismatch; stamping the miss would latch it — the
+    -- guard at the top would then skip every retry, even after the binaries
+    -- appear. Left unstamped, the next run retries and self-heals.
+    if copied > 0 then
+      local w = io.open(FONT_DEST .. "/.font", "w"); if w then w:write(fname); w:close() end
+    end
   end
 
   -- @font-face rules for whatever code-*.{ttf,otf} were pushed into fonts.generated/.

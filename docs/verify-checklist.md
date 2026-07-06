@@ -13,7 +13,15 @@ Expected: font listing, exit 0. A config-error message instead is a FAIL.
 - [ ] Tab bar is transparent retro style — no solid blocks behind tabs, background image shows through.
 - [ ] Active tab is bold accent-colored text (cyan on cyberdream); inactive tabs are dim blue.
 - [ ] Theme round-trip: `echo 'return "tokyo-night"' > theme.lua` → auto-reload to fancy bar with integrated window buttons, opaque Tokyo Night colors, visible scrollbar. `rm theme.lua` → cyberdream returns. (First-time creation of theme.lua may not trigger the watcher — `touch wezterm.lua` to force.)
-- [ ] `Alt+T` cycles to the next theme (sorted themes/*.lua: cyberdream → paper → tokyo-night) — full hot-swap including the case where theme.lua didn't exist yet; cycling wraps around to the first theme.
+- [ ] `Alt+T` cycles to the next theme (sorted themes/*.lua: cyberdream → paper → paper-wove → tokyo-night) — full hot-swap including the case where theme.lua didn't exist yet; cycling wraps around to the first theme.
+
+## Fonts
+
+- [ ] `Alt+F` cycles to the next font (sorted fonts/*.lua, wrapping); the font pill in the status bar shows the new name. `Alt+Shift+F` cycles back.
+- [ ] Two fast `Alt+F` presses advance two fonts, not one (the selector is re-read on each press, not taken from the loaded config).
+- [ ] `font` lists fonts with `*` on the active one (same order as the `Alt+F` cycle); `font <name>` hot-swaps; `font nope` errors listing valid names; `font ma<Tab>` completes.
+- [ ] Font round-trip: `rm font.lua` → reload returns to maple (the tracked default).
+- [ ] Viewer follows: with the viewer open, `font <name>`, then one more shell prompt → the viewer's code font follows on its next refresh. (A FAIL here with a correct config usually means `fonts/assets/<name>/` is missing or stale — re-run `fish shell/fonts.fish`.)
 
 ## Panes
 
@@ -21,8 +29,10 @@ Expected: font listing, exit 0. A config-error message instead is a FAIL.
 - [ ] `Alt+arrows` move pane focus in all four directions.
 - [ ] `Alt+R` enters resize mode — status bar shows `[RESIZE PANE]`; h/j/k/l or arrows resize repeatedly; `Escape` exits and the indicator disappears.
 - [ ] `Alt+O` rotates panes clockwise.
+- [ ] `Alt+Shift+any-arrow` swaps panes: with exactly 2 panes the swap is instant; with 3+ the numbered picker opens (press the highlighted digit).
 - [ ] `Alt+Z` toggles pane zoom.
 - [ ] `Ctrl+Shift+W` closes the current pane without confirmation.
+- [ ] Caps Lock guard: with Caps Lock ON, plain `Ctrl+W` in the shell deletes a word — it must NOT close the pane (`key_map_preference = "Physical"`).
 
 ## Tabs
 
@@ -44,6 +54,7 @@ Expected: font listing, exit 0. A config-error message instead is a FAIL.
 
 ## Status bar
 
+- [ ] Font pill shows the active font's registry name (first of the base cells, after any plugin cells).
 - [ ] Distro icon + name shown (WSL penguin/distro vs Windows).
 - [ ] Git branch appears when inside a repo (sent from fish via user var); disappears outside.
 - [ ] Clock shows date + 12-hour time with seconds, ticking.
@@ -102,6 +113,13 @@ Expected: font listing, exit 0. A config-error message instead is a FAIL.
   on its next prompt. A theme with no `omp` block (e.g. cyberdream) falls back to
   the tracked template cleanly — no error, a fine theme-neutral prompt. `Alt+T`
   back to paper → the pastel prompt returns.
+
+## Markdown viewer (optional sibling ../wezterm-webview)
+
+- [ ] `Ctrl+Alt+/` toggles the viewer pane open/closed beside the terminal.
+- [ ] `Ctrl+Click` a `*.md` path printed in terminal output → opens in the viewer; a real URL (`https://…`, even ending in .md) still opens in the OS browser.
+- [ ] `view <file.md>` opens the file in the viewer.
+- [ ] Degrade: with the sibling repo missing (rename `../wezterm-webview` temporarily), REPO-LOAD still exits 0 and `Ctrl+Alt+/` is a no-op.
 
 ## Fish
 
