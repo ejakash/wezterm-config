@@ -255,7 +255,7 @@ config.scrollback_lines = 10000
 config.min_scroll_bar_height = "1cell"
 config.max_fps = 120
 config.animation_fps = 120
-config.front_end = "OpenGL"                   -- FONT TRIAL: OpenGL avoids WebGpu gamma/thinness bug on Windows (was "WebGpu")
+config.front_end = "OpenGL"                   -- avoids the WebGpu gamma/thinness bug on Windows (wezterm #3032; was "WebGpu")
 
 -- ==========================================================================
 --  BELL — Visual only, no sound

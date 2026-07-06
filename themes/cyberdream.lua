@@ -18,7 +18,7 @@ return {
   ui = {
     accent  = "#5ef1ff",   -- active tab
     dim     = "#5ea1ff",   -- inactive tab
-    muted   = "#565f89",   -- status separators
+    muted   = "#565f89",   -- de-emphasized text (exporter role; the pill status bar draws no separators)
     alert   = "#f7768e",   -- key-table mode indicator
     warn    = "#e0af68",   -- claude-waiting tab amber
     warn_fg = "#1a1b26",   -- text on warn

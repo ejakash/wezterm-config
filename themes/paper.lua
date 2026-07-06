@@ -30,8 +30,8 @@ return {
     -- (no separate brights are defined).
     -- Slot notes:
     --   * bright black is the muted-text gray #7a6f6b (~4.3:1 on the cream) so
-    --     fish autosuggestions and TUI hints read; ui.muted keeps #a59c9c so
-    --     tab-bar separators stay subtle.
+    --     fish autosuggestions and TUI hints read; ui.muted keeps the softer
+    --     #a59c9c for the exporter's muted role.
     --   * the blue slot holds #2f6f8f (a warm teal-leaning blue) so `ls` dirs
     --     render blue; orange #d3582d sits in the cyan slot so ls symlinks
     --     read orange.
@@ -41,7 +41,7 @@ return {
   ui = {
     accent  = "#cd4872",   -- active tab (pink)
     dim     = "#92898a",   -- inactive tab
-    muted   = "#a59c9c",   -- status separators
+    muted   = "#a59c9c",   -- de-emphasized text (exporter role; the pill status bar draws no separators)
     alert   = "#d3582d",   -- key-table mode indicator (orange, distinct from accent)
     warn    = "#b06905",   -- claude-waiting tab gold
     warn_fg = "#f8efe7",   -- editor-cream on gold (inverse of the dark themes' dark-on-amber)
