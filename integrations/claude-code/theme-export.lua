@@ -290,14 +290,23 @@ local function main()
     os.execute('rm -f "' .. FONT_DEST .. '"/code-r.* "' .. FONT_DEST .. '"/code-m.* '
              .. '"' .. FONT_DEST .. '"/code-b.* "' .. FONT_DEST .. '"/code-i.* '
              .. '"' .. FONT_DEST .. '"/code-bi.*')
+    local copied = 0
     for _, file in ipairs(list_dir(adir)) do
       local norm = classify_font(file)
       if norm then
         os.execute('cp "' .. adir .. "/" .. file .. '" "'
                  .. FONT_DEST .. "/" .. norm .. file:match("(%.%w+)$") .. '"')
+        copied = copied + 1
       end
     end
-    local w = io.open(FONT_DEST .. "/.font", "w"); if w then w:write(fname); w:close() end
+    -- Stamp only when files were actually pushed. An empty/missing assets dir
+    -- (system-installed font like jetbrains, or binaries not fetched yet) must
+    -- not latch: a stamped miss would make the changed-font guard above skip
+    -- every retry, even after the binaries appear. The wipe above still ran,
+    -- so the viewer falls back to an installed family in the meantime.
+    if copied > 0 then
+      local w = io.open(FONT_DEST .. "/.font", "w"); if w then w:write(fname); w:close() end
+    end
   end
 
   -- @font-face rules for whatever code-*.{ttf,otf} were pushed into fonts.generated/.
