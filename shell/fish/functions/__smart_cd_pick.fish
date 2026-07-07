@@ -26,6 +26,12 @@ function __smart_cd_pick --description 'fzf+fd directory picker rooted at $SMART
         | fzf --height 50% --reverse --prompt="cd> " --query=$query)
 
     if test -n "$target"
-        builtin cd "$root/$target"
+        # Stock-cd delegate (defined by cd.fish) keeps $dirprev fed so `cd -`
+        # bounces back from a picker jump; plain builtin as a fallback.
+        if functions -q __smart_cd_stock
+            __smart_cd_stock "$root/$target"
+        else
+            builtin cd "$root/$target"
+        end
     end
 end
