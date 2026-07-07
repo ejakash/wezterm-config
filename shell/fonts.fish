@@ -2,6 +2,9 @@
 # Download the font registry's binaries into the gitignored fonts/assets/
 # (WezTerm's font_dirs target). Idempotent — re-run anytime. All fonts here are
 # free (OFL / open). Adding a font: add fonts/<name>.lua + a line below, re-run.
+# The subdir MUST match the registry file name (fonts/<name>.lua): theme-export.lua
+# --css-sync finds the active font's binaries by that name when pushing them to
+# the markdown viewer. WezTerm itself doesn't care (font_dirs scans by family).
 # JetBrains Mono is installed on the Windows side, so it has no entry.
 set -l repo (dirname (dirname (realpath (status filename))))
 set -l assets $repo/fonts/assets
@@ -37,9 +40,9 @@ _zip plex       $NF/IBMPlexMono.zip \
 _zip ioskeley   https://github.com/ahatem/IoskeleyMono/releases/download/v2.0.0/IoskeleyMono-NerdFont.zip \
     "Normal/IoskeleyMonoNerdFont-Regular.ttf Normal/IoskeleyMonoNerdFont-Bold.ttf Normal/IoskeleyMonoNerdFont-Italic.ttf Normal/IoskeleyMonoNerdFont-BoldItalic.ttf"
 _raw server     "$SM/ServerMono-Regular.otf $SM/ServerMono-RegularOblique.otf"
-_zip mona-neon  $NF/Monaspace.zip "MonaspiceNeNerdFont-Regular.otf MonaspiceNeNerdFont-Bold.otf MonaspiceNeNerdFont-Italic.otf"
-_zip mona-argon $NF/Monaspace.zip "MonaspiceArNerdFont-Regular.otf MonaspiceArNerdFont-Bold.otf MonaspiceArNerdFont-Italic.otf"
-_zip mona-xenon $NF/Monaspace.zip "MonaspiceXeNerdFont-Regular.otf MonaspiceXeNerdFont-Bold.otf MonaspiceXeNerdFont-Italic.otf"
+_zip monaspace-neon  $NF/Monaspace.zip "MonaspiceNeNerdFont-Regular.otf MonaspiceNeNerdFont-Bold.otf MonaspiceNeNerdFont-Italic.otf"
+_zip monaspace-argon $NF/Monaspace.zip "MonaspiceArNerdFont-Regular.otf MonaspiceArNerdFont-Bold.otf MonaspiceArNerdFont-Italic.otf"
+_zip monaspace-xenon $NF/Monaspace.zip "MonaspiceXeNerdFont-Regular.otf MonaspiceXeNerdFont-Bold.otf MonaspiceXeNerdFont-Italic.otf"
 _zip commit     $NF/CommitMono.zip "CommitMonoNerdFont-Regular.otf CommitMonoNerdFont-Bold.otf CommitMonoNerdFont-Italic.otf"
 _zip geist      $NF/GeistMono.zip "GeistMonoNerdFont-Regular.otf GeistMonoNerdFont-Bold.otf GeistMonoNerdFont-Italic.otf"
 
