@@ -544,6 +544,9 @@ config.status_update_interval = 1000
 -- the theme background; no theme field needed.
 local function theme_bg_is_light()
   local r, g, b = theme.colors.background:match("^#(%x%x)(%x%x)(%x%x)$")
+  -- Non-#rrggbb background (themes use rgba() elsewhere): degrade to the dark
+  -- treatment rather than fail the whole config load in the live terminal.
+  if not r then return false end
   return (0.2126 * tonumber(r, 16) + 0.7152 * tonumber(g, 16) + 0.0722 * tonumber(b, 16)) / 255 > 0.5
 end
 config.inactive_pane_hsb = theme_bg_is_light()
