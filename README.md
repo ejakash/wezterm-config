@@ -8,7 +8,7 @@ The complete terminal setup as real, running code: one sectioned WezTerm config 
 
 | Feature | Where |
 |---|---|
-| Themes & switching (cyberdream, paper, tokyo-night) | `themes/*.lua`; select via `theme.lua` one-liner, auto-reloads |
+| Themes & switching (cyberdream, paper, paper-wove, tokyo-night) | `themes/*.lua`; select via `theme.lua` one-liner, auto-reloads |
 | Fonts & switching/cycling (Maple default) | `fonts/*.lua`; select via `font.lua` / `font` command, cycle with `Alt+F` / `Alt+Shift+F`; `shell/fonts.fish` fetches binaries |
 | Theme application (colors, tab bar style, background, decorations) | `wezterm.lua` — THEME APPLICATION section |
 | Tab title styling + plugin overlay chain | `wezterm.lua` — TAB TITLE section |

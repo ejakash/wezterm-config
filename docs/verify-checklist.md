@@ -13,7 +13,7 @@ Expected: font listing, exit 0. A config-error message instead is a FAIL.
 - [ ] Tab bar is transparent retro style — no solid blocks behind tabs, background image shows through.
 - [ ] Active tab is bold accent-colored text (cyan on cyberdream); inactive tabs are dim blue.
 - [ ] Theme round-trip: `echo 'return "tokyo-night"' > theme.lua` → auto-reload to fancy bar with integrated window buttons, opaque Tokyo Night colors, visible scrollbar. `rm theme.lua` → cyberdream returns. (First-time creation of theme.lua may not trigger the watcher — `touch wezterm.lua` to force.)
-- [ ] `Alt+T` cycles to the next theme (sorted themes/*.lua: cyberdream → paper → tokyo-night) — full hot-swap including the case where theme.lua didn't exist yet; cycling wraps around to the first theme.
+- [ ] `Alt+T` cycles to the next theme (sorted themes/*.lua: cyberdream → paper → paper-wove → tokyo-night) — full hot-swap including the case where theme.lua didn't exist yet; cycling wraps around to the first theme.
 
 ## Panes
 
